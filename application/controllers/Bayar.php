@@ -35,8 +35,8 @@ class Bayar extends CI_Controller
 	const QRIS_TTL_SEC         = 15 * 60; // masa berlaku QRIS (detik)
 
 	/** Posting pembayaran QRIS */
-	const QRIS_ID_VIA          = 10; // db_via: BANK BJB (TODO: buat via khusus "QRIS BJB")
-	const QRIS_ID_ADMIN        = 0;  // pembayaran sistem (bukan kasir)
+	const QRIS_ID_VIA          = 10;  // db_via: BANK BJB (tetap, sesuai konfirmasi)
+	const QRIS_ID_ADMIN        = 900; // admin sistem "Portal QRIS" (sql/admin_portal_qris.sql)
 
 	/** Kunci HMAC untuk signed URL kwitansi publik (encryption_key config kosong). */
 	const KWT_SIGN_KEY         = 'epr-qris-kwt-9f3a1c8e5b2d47';
