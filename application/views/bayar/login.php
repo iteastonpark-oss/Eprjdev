@@ -23,6 +23,7 @@
 			<p class="pay-sub">Untuk <strong>Pemilik</strong> &amp; <strong>Penghuni</strong> Easton Park.<br>Masukkan nomor WhatsApp terdaftar dan unit Anda.</p>
 
 			<form action="<?php echo site_url('bayar/login_act'); ?>" method="post">
+				<input type="hidden" name="_token" value="<?php echo html_escape($csrf ?? ''); ?>">
 				<div class="form-group">
 					<label>Nomor WhatsApp</label>
 					<input type="tel" name="hp" class="form-control" placeholder="cth: 081234567890" inputmode="numeric" required>

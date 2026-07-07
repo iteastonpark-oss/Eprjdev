@@ -32,6 +32,7 @@
 			<?php endif; ?>
 
 			<form id="otp-form" action="<?php echo site_url('bayar/login_otp'); ?>" method="post">
+				<input type="hidden" name="_token" value="<?php echo html_escape($csrf ?? ''); ?>">
 				<div class="otp-row">
 					<input class="otp-input" type="text" name="otp[]" maxlength="1" inputmode="numeric" autocomplete="one-time-code">
 					<input class="otp-input" type="text" name="otp[]" maxlength="1" inputmode="numeric">
@@ -43,6 +44,7 @@
 
 			<div class="count" id="count"></div>
 			<form action="<?php echo site_url('bayar/resend_otp'); ?>" method="post" class="mt-1">
+				<input type="hidden" name="_token" value="<?php echo html_escape($csrf ?? ''); ?>">
 				<button type="submit" id="resend" class="btn-link-resend" disabled>Kirim ulang OTP</button>
 			</form>
 		</div>

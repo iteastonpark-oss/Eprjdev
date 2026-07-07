@@ -149,7 +149,10 @@ if (!function_exists('_rp2')) { function _rp2($n) { return number_format((float)
 				err.style.display = 'none';
 				fetch('<?php echo site_url('bayar/generate_qris'); ?>', {
 					method: 'POST',
-					headers: { 'X-Requested-With': 'XMLHttpRequest' }
+					headers: {
+						'X-Requested-With': 'XMLHttpRequest',
+						'X-CSRF-Token': '<?php echo html_escape($csrf ?? ''); ?>'
+					}
 				})
 				.then(function (r) { return r.json().catch(function () { throw new Error('Respons tidak valid dari server.'); }); })
 				.then(function (d) {

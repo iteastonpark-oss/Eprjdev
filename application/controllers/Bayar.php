@@ -34,6 +34,13 @@ class Bayar extends CI_Controller
 	const QRIS_LIVE            = false;
 	const QRIS_TTL_SEC         = 15 * 60; // masa berlaku QRIS (detik)
 
+	/** Posting pembayaran QRIS */
+	const QRIS_ID_VIA          = 10; // db_via: BANK BJB (TODO: buat via khusus "QRIS BJB")
+	const QRIS_ID_ADMIN        = 0;  // pembayaran sistem (bukan kasir)
+
+	/** Kunci HMAC untuk signed URL kwitansi publik (encryption_key config kosong). */
+	const KWT_SIGN_KEY         = 'epr-qris-kwt-9f3a1c8e5b2d47';
+
 	public function __construct()
 	{
 		parent::__construct();
@@ -51,6 +58,7 @@ class Bayar extends CI_Controller
 			return;
 		}
 		$data['judul'] = 'Bayar Tagihan';
+		$data['csrf'] = $this->csrfToken();
 		// Hanya unit yang punya BAST (occupied/owned) — yang memang bisa ditagih.
 		$data['units'] = $this->bms->select('db_unit.kode, db_unit.tower')
 			->join('bast', 'bast.id_unit = db_unit.id_unit', 'inner')
@@ -66,6 +74,11 @@ class Bayar extends CI_Controller
 	/** Verifikasi HP+unit → kirim OTP. */
 	public function login_act()
 	{
+		if (!$this->cekCsrf()) {
+			$this->pesan->pesan_warning('Sesi kadaluarsa. Silakan coba lagi.');
+			redirect(site_url('bayar'));
+			return;
+		}
 		$hp = $this->bersih_hp($this->input->post('hp'));
 		$kode = trim((string) $this->input->post('unit'));
 
@@ -156,6 +169,7 @@ class Bayar extends CI_Controller
 		$rec = $this->bms->select('expired')->where(array('uid' => $this->session->uid, 'status' => 0))
 			->order_by('id', 'DESC')->limit(1)->get('bast_login')->row();
 		$data['judul'] = 'Verifikasi OTP';
+		$data['csrf'] = $this->csrfToken();
 		$data['expired_ts'] = $rec ? strtotime($rec->expired) : (time() + 300);
 		$data['hp'] = $this->sensor_hp((string) $this->session->hp);
 		// Dev-only: tampilkan OTP di layar karena WA tidak reachable dari lokal.
@@ -168,6 +182,11 @@ class Bayar extends CI_Controller
 	/** Verifikasi OTP. */
 	public function login_otp()
 	{
+		if (!$this->cekCsrf()) {
+			$this->pesan->pesan_warning('Sesi kadaluarsa. Silakan coba lagi.');
+			redirect(site_url('bayar/otp'));
+			return;
+		}
 		if (!$this->session->uid) {
 			redirect(site_url('bayar'));
 			return;
@@ -216,6 +235,11 @@ class Bayar extends CI_Controller
 	/** Kirim ulang OTP. */
 	public function resend_otp()
 	{
+		if (!$this->cekCsrf()) {
+			$this->pesan->pesan_warning('Sesi kadaluarsa. Silakan coba lagi.');
+			redirect(site_url('bayar/otp'));
+			return;
+		}
 		if (!$this->session->uid || !$this->session->id_bast || !$this->session->hp) {
 			$this->pesan->pesan_warning('Sesi tidak valid, silakan mulai ulang.');
 			redirect(site_url('bayar'));
@@ -268,6 +292,7 @@ class Bayar extends CI_Controller
 		}
 		$data = $this->dataRekap();
 		$data['tipe'] = $this->session->tipe;
+		$data['csrf'] = $this->csrfToken();
 		$data['judul'] = 'Tagihan Unit ' . ($data['unit']->kode ?? '');
 		$data['page'] = 'bayar/tagihan';
 		$this->load->view('web', $data); // layout portal (header + footer)
@@ -305,6 +330,9 @@ class Bayar extends CI_Controller
 		if ($this->session->login !== '1') {
 			return $this->json(array('ok' => false, 'msg' => 'Sesi berakhir. Silakan login ulang.'), 401);
 		}
+		if (!$this->cekCsrf()) {
+			return $this->json(array('ok' => false, 'msg' => 'Token tidak valid. Muat ulang halaman.'), 403);
+		}
 
 		$rekap = $this->getRekap($this->session->id_unit);
 		$piutang = (float) ($rekap['total']->piutang ?? 0);
@@ -334,28 +362,170 @@ class Bayar extends CI_Controller
 	 */
 	private function buatQris($id_unit, $amount)
 	{
-		$ref = 'EPR-QRIS-' . $this->session->kode_unit . '-' . date('YmdHis');
-		$expired_at = time() + self::QRIS_TTL_SEC;
+		$id_bast = (int) $this->session->id_bast;
+		$amount = (float) $amount;
+		$now = date('Y-m-d H:i:s');
 
-		if (self::QRIS_LIVE) {
-			// TODO: integrasi BJB — isi $payload (& $expired_at) dari respons API BJB.
-			throw new Exception('QRIS live belum diimplementasikan.');
+		// Reuse transaksi pending yg masih berlaku (unit + nominal sama) → hindari
+		// duplikasi baris & spam saat tombol ditekan berulang.
+		$row = $this->bms->where(array('id_bast' => $id_bast, 'status' => 'pending', 'amount' => $amount))
+			->where('expired_at >', $now)
+			->order_by('id', 'DESC')->limit(1)->get('billing_qris')->row();
+
+		if ($row) {
+			$ref = $row->refnum;
+			$expired_at = strtotime($row->expired_at);
+			$payload = $row->qr_string;
+		} else {
+			$ref = 'EPR-QRIS-' . $this->session->kode_unit . '-' . date('YmdHis') . '-' . mt_rand(100, 999);
+			$expired_at = time() + self::QRIS_TTL_SEC;
+
+			if (self::QRIS_LIVE) {
+				// TODO: integrasi BJB — isi $payload (& $expired_at) dari respons API BJB,
+				// lalu simpan qr_string EMVCo resmi ke billing_qris.
+				throw new Exception('QRIS live belum diimplementasikan.');
+			}
+			// Mode simulasi: payload non-transaksional (bukan EMVCo valid).
+			$payload = 'SIMULASI-QRIS|ref=' . $ref
+				. '|unit=' . $this->session->kode_unit
+				. '|amount=' . (int) round($amount)
+				. '|exp=' . $expired_at;
+
+			$this->bms->insert('billing_qris', array(
+				'id_bast'    => $id_bast,
+				'id_unit'    => (int) $id_unit,
+				'refnum'     => $ref,
+				'amount'     => $amount,
+				'qr_string'  => $payload,
+				'status'     => 'pending',
+				'expired_at' => date('Y-m-d H:i:s', $expired_at),
+			));
 		}
-
-		// --- Mode simulasi: payload non-transaksional (bukan EMVCo valid) ---
-		$payload = 'SIMULASI-QRIS|ref=' . $ref
-			. '|unit=' . $this->session->kode_unit
-			. '|amount=' . (int) round($amount)
-			. '|exp=' . $expired_at;
 
 		return array(
 			'ref'        => $ref,
-			'amount'     => (float) $amount,
+			'amount'     => $amount,
 			'expired_at' => $expired_at,
 			'expired_hm' => date('H:i', $expired_at),
 			'image'      => $this->qrDataUri($payload),
-			'simulasi'   => true,
+			'simulasi'   => !self::QRIS_LIVE,
 		);
+	}
+
+	/**
+	 * Posting pembayaran QRIS → catat `bayar` + `billing_detail` (status=2, unallocated,
+	 * pola bmsdev Invoice::ajax_add_bayar) lalu tandai billing_qris='paid'. IDEMPOTENT
+	 * berdasarkan refnum (callback ganda tidak menggandakan). Transaksional.
+	 *
+	 * HOOK Fase 4: dipanggil dari callback BJB setelah verifikasi signature.
+	 * Untuk uji lokal lihat {@see simulate_paid()} (dev-only).
+	 *
+	 * @return array{ok:bool, id_bayar?:int, kwt?:string, dup?:bool, msg?:string}
+	 */
+	private function catatPembayaran($refnum, $paid_amount, $bank_refnum = '', $raw = '')
+	{
+		$this->bms->trans_start();
+
+		$qris = $this->bms->where('refnum', $refnum)->get('billing_qris')->row();
+		if (!$qris) {
+			$this->bms->trans_complete();
+			return array('ok' => false, 'msg' => 'refnum tidak dikenal');
+		}
+		// Idempotency: sudah dibayar → kembalikan id_bayar lama tanpa posting ulang.
+		if ($qris->status === 'paid' && $qris->id_bayar) {
+			$this->bms->trans_complete();
+			return array('ok' => true, 'id_bayar' => (int) $qris->id_bayar, 'dup' => true);
+		}
+
+		$paid_amount = (float) $paid_amount;
+		$tanggal = date('Y-m-d');
+		$ket = 'Pembayaran QRIS ' . $refnum;
+		$kwt = $this->counterBms('Kwt-QRIS') . '/Kwt-QRIS/' . $this->apl->bulan_romawi() . '/' . date('Y');
+
+		$id_bayar = $this->urutBms('bayar', 'id_bayar');
+		$this->bms->insert('bayar', array(
+			'id_bayar' => $id_bayar,
+			'id_bast'  => $qris->id_bast,
+			'nok'      => $kwt,
+			'kwt'      => $kwt,
+			'jumlah'   => (int) round($paid_amount),
+			'tanggal'  => $tanggal,
+			'ket'      => $ket,
+			'id_via'   => self::QRIS_ID_VIA,
+			'id_admin' => self::QRIS_ID_ADMIN,
+			'hapus'    => 0,
+		));
+		$this->bms->insert('billing_detail', array(
+			'id_detail'  => $this->urutBms('billing_detail', 'id_detail'),
+			'id_bayar'   => $id_bayar,
+			'ket'        => $ket,
+			'note'       => $ket,
+			'tanggal'    => $tanggal,
+			'id_billing' => 0,
+			'hapus'      => 0,
+			'id_admin'   => self::QRIS_ID_ADMIN,
+			'jumlah'     => (int) round($paid_amount),
+			'id_bast'    => $qris->id_bast,
+			'status'     => 2,
+		));
+		$this->bms->where('id', $qris->id)->update('billing_qris', array(
+			'status'           => 'paid',
+			'id_bayar'         => $id_bayar,
+			'paid_at'          => date('Y-m-d H:i:s'),
+			'paid_amount'      => $paid_amount,
+			'bank_refnum'      => $bank_refnum,
+			'callback_payload' => $raw,
+		));
+
+		$this->bms->trans_complete();
+		if ($this->bms->trans_status() === false) {
+			return array('ok' => false, 'msg' => 'Gagal mencatat pembayaran (transaksi dibatalkan)');
+		}
+
+		// Notif WA best-effort setelah commit sukses.
+		$this->kirimNotifBayar($id_bayar);
+		return array('ok' => true, 'id_bayar' => $id_bayar, 'kwt' => $kwt);
+	}
+
+	/** MAX(field)+1 pada koneksi bms (pengganti Apl::urut yg pakai DB default=cms). */
+	private function urutBms($table, $field)
+	{
+		$row = $this->bms->select($field)->order_by($field, 'DESC')->limit(1)->get($table)->row();
+		return $row ? ((int) $row->{$field} + 1) : 1;
+	}
+
+	/** Counter berurut per kode+tahun di db_counter (koneksi bms). */
+	private function counterBms($code, $tahun = '')
+	{
+		if ($tahun === '') {
+			$tahun = date('Y');
+		}
+		$row = $this->bms->where(array('code' => $code, 'tahun' => $tahun))->get('db_counter')->row();
+		if (!$row) {
+			$this->bms->insert('db_counter', array('code' => $code, 'nomor' => 1, 'tahun' => $tahun));
+			return 1;
+		}
+		$n = (int) $row->nomor + 1;
+		$this->bms->where(array('code' => $code, 'tahun' => $tahun))->update('db_counter', array('nomor' => $n));
+		return $n;
+	}
+
+	/**
+	 * DEV-only: simulasikan pembayaran QRIS berhasil utk sebuah refnum (uji posting +
+	 * notif tanpa API BJB). Produksi → 404.
+	 */
+	public function simulate_paid($refnum = '')
+	{
+		if (ENVIRONMENT === 'production') {
+			show_404();
+			return;
+		}
+		$qris = $this->bms->where('refnum', $refnum)->get('billing_qris')->row();
+		if (!$qris) {
+			return $this->json(array('ok' => false, 'msg' => 'refnum tidak ada'));
+		}
+		$res = $this->catatPembayaran($refnum, $qris->amount, 'DEV-SIM', 'simulate_paid');
+		return $this->json($res);
 	}
 
 	/**
@@ -471,13 +641,79 @@ email : eastonparkresidence.finance@gmail.com.
 		return '';
 	}
 
-	/**
-	 * URL kwitansi untuk disisipkan di WA.
-	 * TODO Fase 4: ganti dgn signed URL kwitansi publik (pola bmsdev buildSignedShareUrl).
-	 */
+	/** Signed URL kwitansi publik (tanpa login) — disisipkan di pesan WA. */
 	private function kwitansiLink($id_bayar)
 	{
-		return site_url('bayar');
+		return site_url('bayar/kwitansi/' . $id_bayar . '/' . $this->tandaTangan($id_bayar));
+	}
+
+	/** Tanda tangan HMAC untuk id_bayar (32 hex). */
+	private function tandaTangan($id_bayar)
+	{
+		return substr(hash_hmac('sha256', 'kwt|' . $id_bayar, self::KWT_SIGN_KEY), 0, 32);
+	}
+
+	/**
+	 * Kwitansi pembayaran publik (signed) → PDF. Diakses via link di WA tanpa login,
+	 * diproteksi tanda tangan HMAC (bukan tebakan id).
+	 */
+	public function kwitansi($id_bayar = 0, $sig = '')
+	{
+		if (!hash_equals($this->tandaTangan($id_bayar), (string) $sig)) {
+			show_404();
+			return;
+		}
+		$bayar = $this->bms->where('id_bayar', (int) $id_bayar)->get('bayar')->row();
+		if (!$bayar) {
+			show_404();
+			return;
+		}
+		$bast    = $this->bms->where('id_bast', $bayar->id_bast)->get('bast')->row();
+		$unit    = $bast ? $this->bms->where('id_unit', $bast->id_unit)->get('db_unit')->row() : null;
+		$pemilik = $bast ? $this->bms->where('id_pemilik', $bast->id_pemilik)->get('pemilik')->row() : null;
+		$via     = $this->bms->select('nama')->where('id_via', $bayar->id_via)->get('db_via')->row();
+
+		$data = array(
+			'bayar'    => $bayar,
+			'unit'     => $unit,
+			'pemilik'  => $pemilik,
+			'via'      => $via->nama ?? '',
+			'terbilang' => $this->apl->terbilang($bayar->jumlah),
+		);
+		$html = $this->load->view('bayar/kwitansi_pdf', $data, TRUE);
+
+		$this->load->library('pdf');
+		$this->dompdf->loadHtml($html);
+		$this->dompdf->setPaper('A5', 'landscape');
+		$this->dompdf->render();
+		while (ob_get_level()) {
+			ob_end_clean();
+		}
+		$this->dompdf->stream('Kwitansi-' . ($unit->kode ?? 'unit') . '-' . $bayar->id_bayar . '.pdf', array('Attachment' => false));
+	}
+
+	// ---------------------------------------------------------------- CSRF (manual, khusus modul Bayar)
+
+	/** Token CSRF per-sesi untuk form modul Bayar. */
+	private function csrfToken()
+	{
+		$t = $this->session->csrf_bayar;
+		if (!$t) {
+			$t = bin2hex(random_bytes(16));
+			$this->session->set_userdata('csrf_bayar', $t);
+		}
+		return $t;
+	}
+
+	/** Verifikasi token CSRF (field _token pada POST, atau header X-CSRF-Token utk AJAX). */
+	private function cekCsrf()
+	{
+		$posted = $this->input->post('_token');
+		if (!$posted) {
+			$posted = $this->input->get_request_header('X-CSRF-Token');
+		}
+		$sesi = (string) $this->session->csrf_bayar;
+		return $sesi !== '' && $posted && hash_equals($sesi, (string) $posted);
 	}
 
 	/**
