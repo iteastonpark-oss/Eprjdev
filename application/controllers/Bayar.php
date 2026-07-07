@@ -487,6 +487,96 @@ class Bayar extends CI_Controller
 		return array('ok' => true, 'id_bayar' => $id_bayar, 'kwt' => $kwt);
 	}
 
+	/**
+	 * Endpoint callback pembayaran QRIS dari BJB (server-to-server, tanpa session/CSRF).
+	 *
+	 * SKELETON Fase 4 — menunggu spesifikasi BJB. Alur (plan §8):
+	 *   1. Baca raw payload + log audit.
+	 *   2. Verifikasi signature/token (anti-spoof) — FAIL-CLOSED sampai diimplementasikan.
+	 *   3. Ekstrak refnum, nominal, bank_refnum (mapping field BJB — TODO nama field).
+	 *   4. Cocokkan nominal vs billing_qris.amount (toleransi 0).
+	 *   5. catatPembayaran() — idempotent (callback ganda aman, tak double-posting).
+	 *   6. Balas ACK sesuai format BJB.
+	 *
+	 * Aman by-default: tanpa signature valid → 401, tidak ada posting.
+	 * Uji lokal tanpa BJB: header `X-Dev-Bypass-Signature: 1` (hanya non-produksi),
+	 * atau {@see simulate_paid()}.
+	 */
+	public function callback()
+	{
+		$raw = $this->input->raw_input_stream;
+		log_message('error', 'QRIS callback masuk: ' . $raw); // audit trail
+
+		// (2) Verifikasi keaslian — fail-closed.
+		if (!$this->verifikasiSignatureBjb($raw)) {
+			return $this->responBjb(false, 'Signature tidak valid', 401);
+		}
+
+		// (3) Ekstrak payload (JSON atau form-encoded). TODO: sesuaikan nama field ke BJB.
+		$p = json_decode((string) $raw, true);
+		if (!is_array($p)) {
+			$p = $this->input->post();
+		}
+		$refnum      = $p['refnum']  ?? ($p['client_refnum'] ?? '');
+		$paid_amount = $p['amount']  ?? ($p['transaction_amount'] ?? 0);
+		$bank_refnum = $p['bank_refnum'] ?? ($p['rrn'] ?? '');
+
+		if ($refnum === '') {
+			return $this->responBjb(false, 'refnum kosong', 400);
+		}
+
+		$qris = $this->bms->where('refnum', $refnum)->get('billing_qris')->row();
+		if (!$qris) {
+			return $this->responBjb(false, 'Transaksi tidak ditemukan', 404);
+		}
+
+		// (4) Cocokkan nominal (bila dikirim) — toleransi 0.
+		if ((float) $paid_amount > 0 && abs((float) $paid_amount - (float) $qris->amount) > 0.01) {
+			log_message('error', "QRIS callback $refnum: nominal beda ($paid_amount vs {$qris->amount})");
+			return $this->responBjb(false, 'Nominal tidak sesuai', 400);
+		}
+
+		// (5) Posting (idempotent).
+		$amount = (float) $paid_amount > 0 ? (float) $paid_amount : (float) $qris->amount;
+		$res = $this->catatPembayaran($refnum, $amount, $bank_refnum, (string) $raw);
+		if (empty($res['ok'])) {
+			return $this->responBjb(false, $res['msg'] ?? 'Gagal posting', 500);
+		}
+
+		// (6) ACK sukses. TODO: sesuaikan struktur dg spesifikasi BJB.
+		return $this->responBjb(true, 'Sukses');
+	}
+
+	/**
+	 * Verifikasi keaslian callback BJB. FAIL-CLOSED: default menolak sampai
+	 * signature/token BJB diimplementasikan (Fase 4).
+	 * TODO: cek HMAC/token header sesuai dok BJB (boleh + IP allowlist).
+	 */
+	private function verifikasiSignatureBjb($raw)
+	{
+		// Dev-only: izinkan uji e2e callback tanpa signature (tak berlaku di produksi).
+		if (ENVIRONMENT !== 'production'
+			&& $this->input->get_request_header('X-Dev-Bypass-Signature') === '1') {
+			return true;
+		}
+		if (!self::QRIS_LIVE) {
+			return false; // gerbang: callback inert sampai integrasi BJB diaktifkan
+		}
+		// TODO (spek BJB), contoh:
+		//   $sig = $this->input->get_request_header('X-BJB-Signature');
+		//   return hash_equals(hash_hmac('sha256', $raw, BJB_CALLBACK_SECRET), (string) $sig);
+		return false;
+	}
+
+	/** Balas ACK ke BJB. TODO: sesuaikan struktur & responseCode dg spesifikasi BJB. */
+	private function responBjb($ok, $msg, $code = 200)
+	{
+		return $this->json(array(
+			'responseCode'    => $ok ? '00' : '01',
+			'responseMessage' => $msg,
+		), $ok ? 200 : $code);
+	}
+
 	/** MAX(field)+1 pada koneksi bms (pengganti Apl::urut yg pakai DB default=cms). */
 	private function urutBms($table, $field)
 	{
