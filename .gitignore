@@ -1,0 +1,27 @@
+# Logs & cache (keep the index.html guard files)
+application/logs/*
+!application/logs/index.html
+application/cache/*
+!application/cache/index.html
+!application/cache/.htaccess
+
+# Session files
+application/sessions/*
+!application/sessions/index.html
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Composer vendor (jika kelak dipakai)
+/vendor/
+
+# Env-specific
+.env
+
+# Kredensial nyata — JANGAN pernah di-commit (pakai file .template sebagai contoh)
+application/config/database.php
+key.inc.php
+.env

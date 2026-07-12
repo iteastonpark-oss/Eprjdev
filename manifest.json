@@ -1,0 +1,43 @@
+{
+  "name": "Easton Park Residence Jatinangor",
+  "short_name": "EPR Jatinangor",
+  "description": "Apartemen di daerah Jatinangor sangat strategis bertempat di daerah pusat pendidikan",
+  "icons": [
+	{
+	  "src": "assets/icons/icon-32.png",
+	  "sizes": "32x32",
+	  "type": "image/png",
+	  "purpose": "any maskable"
+	},
+	{
+	  "src": "assets/icons/icon-192.png",
+	  "sizes": "192x192",
+	  "type": "image/png",
+	  "purpose": "any maskable"
+	},
+	{
+	  "src": "assets/icons/icon-256.png",
+	  "sizes": "256x256",
+	  "type": "image/png",
+	  "purpose": "any maskable"
+	},
+	{
+	  "src": "assets/icons/icon-384.png",
+	  "sizes": "384x384",
+	  "type": "image/png",
+	  "purpose": "any maskable"
+	},
+	{
+	  "src": "assets/icons/icon-512.png",
+	  "sizes": "512x512",
+	  "type": "image/png",
+	  "purpose": "any maskable"
+	}
+  ],
+  "start_url": "https://eprjatinangor.com",
+  "scope": ".",
+  "display": "minimal-ui",
+  "theme_color": "#19B5FE",
+  "background_color": "#fff",
+  "prefer_related_applications": true
+}

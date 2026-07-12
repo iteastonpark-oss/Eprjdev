@@ -1,0 +1,275 @@
+[
+  {
+    "id": 1,
+    "title": "Senam Rutin",
+    "date": "2026-02-03",
+    "start": "08:30",
+    "end": "10:00",
+    "division": "HRD GA & Legal",
+    "description": "Kegiatan rutin karyawan yang dilakukan dua kali dalam sebulan untuk menjaga kesehatan fisik, kebugaran, serta membangun semangat kebersamaan dan produktivitas kerja."
+  },
+
+  {
+    "id": 2,
+    "title": "Sosialisasi Training & Refresh Emergency Response Team - Sesi 3",
+    "date": "2026-02-03",
+    "start": "14:00",
+    "end": "17:00",
+    "division": "HRD GA & Legal",
+    "description": "Sosialisasi lanjutan Emergency Response Team (ERT) yang bertujuan untuk meningkatkan pemahaman, kesiapsiagaan, dan koordinasi tim dalam menghadapi situasi darurat di lingkungan Easton Park Residence Jatinangor."
+  },
+
+  {
+    "id": 3,
+    "title": "Maintenance Flood Pump",
+    "date": "2026-02-03",
+    "start": "09:30",
+    "end": "selesai",
+    "division": "Engineering",
+    "description": "Pemeriksaan kesiapan dan operasional flood pump sebagai langkah antisipasi terhadap potensi genangan atau banjir."
+  },
+
+  {
+    "id": 4,
+    "title": "Meeting Audit (Online - Zoom)",
+    "date": "2026-02-04",
+    "start": "14:00",
+    "end": "selesai",
+    "division": "Finance & Accounting",
+    "description": "Meeting koordinasi audit secara daring untuk pembahasan awal, klarifikasi data, serta penyelerasan proses audit."
+  },
+
+  {
+    "id": 5,
+    "title": "Cleaning Kolam Ikan Tower A",
+    "date": "2026-02-04",
+    "start": "09:00",
+    "end": "selesai",
+    "division": "Tenant Relation & Operasional",
+    "description": "Pembersihan kolam ikan di Tower A untuk menjaga kebersihan lingkungan, estetika lingkungan, serta menyaman visual area hunian."
+  },
+
+  {
+    "id": 6,
+    "title": "Cleaning Lampu Gantung Area Swimming Pool",
+    "date": "2026-02-04",
+    "start": "09:00",
+    "end": "selesai",
+    "division": "Tenant Relation & Operasional",
+    "description": "Pembersihan lampu gantung di area swimming pool guna menjaga kebersihan, pencahayaaan yang optimal, dan estetika area fasilitas."
+  },
+
+  {
+    "id": 7,
+    "title": "Release Laporan Bulanan Januari 2026",
+    "date": "2026-02-05",
+    "start": "14:00",
+    "end": "selesai",
+    "division": "Finance & Accounting",
+    "description": "Penerbitan laporan kegiatan, operasional, dan keuangan bulanan Januari 2026 sebagai bentuk realisasi pekerjaan bulan Januari dan untuk evaluasi bulan selanjutnya."
+  },
+
+  {
+     "id": 8,
+    "title": "Maintenance Booster Pump Tower B",
+    "date": "2026-02-05",
+    "start": "09:00",
+    "end": "selesai",
+    "division": "Engineering",
+    "description": "Pemeriksaan tekanan dan kinerja booster pump Tower B untuk menjaga distribusi air agar tetap lancar."
+  },
+
+   {
+     "id": 9,
+    "title": "Meeting Audit (On Site)",
+    "date": "2026-02-06",
+    "start": "14:00",
+    "end": "selesai",
+    "division": "Finance & Accounting",
+    "description": "Pertemuan audit secara langsung untuk verifikasi dokumen dan pembahasan lanjutan guna memastikan kelengkapan serta kekurangan laporan keuangan."
+  },
+
+   {
+     "id": 10,
+    "title": "Maintenance Pompa Kolam Anak & Dewasa",
+    "date": "2026-02-06",
+    "start": "09:00",
+    "end": "selesai",
+    "division": "Engineering",
+    "description": "Pemeriksaan fungsi pompa kolam renang guna memastikan sirkulasi air berjalan baik dan kolam aman digunakan oleh penghuni atau pengunjung."
+  },
+
+   {
+     "id":  11,
+    "title": "Fogging Area Luar Gedung & Warga - Sesi 1",
+    "date": "2026-02-07",
+    "start": "09:00",
+    "end": "selesai",
+    "division": "Tenant Relation & Operasional",
+    "description": "Kegiatan rutin yang dilaksanakan sebanyak dua kali dalam sebulan untuk mencegah penyebaran nyamuk dan serangga, guna menjaga kebersihan serta kenyamanan bagi penghuni dan pengunjung serta sebagai bentuk positif atas hadirnya Easton Park di lingkungan warga sekitar. "
+  },
+
+   {
+     "id": 12,
+    "title": "Cleaning Tangga Darurat",
+    "date": "2026-02-07",
+    "start": "09:00",
+    "end": "selesai",
+    "division": "Tenant Relation & Operasional",
+    "description": "Pembersihan tangga darurat guna menjaga kebersihan serta emmastikan jalur evakuasi bencana kebakaran & gempa bumi selalu siap digunakan."
+  },
+
+  {
+     "id": 13,
+    "title": "Cleaning Tangga Service",
+    "date": "2026-02-07",
+    "start": "09:00",
+    "end": "selesai",
+    "division": "Tenant Relation & Operasional",
+    "description": "Pembersihan tangga service guna menjaga kebersihan serta memastikan jalur evakuasi selau siap digunakan"
+  },
+
+   {
+     "id": 14,
+    "title": "Cleaning Kolam Ikan Tower C",
+    "date": "2026-02-07",
+    "start": "09:00",
+    "end": "selesai",
+    "division": "Tenant Relation & Operasional",
+    "description": "Pembersihan lanjutan kolam ikan Tower C untuk memastikan kondisi kolam tetap bersih dan terawat."
+  },
+
+  {
+     "id": 15,
+    "title": "Finalisasi Budget Plan 2026",
+    "date": "2026-02-09",
+    "start": "09:00",
+    "end": "selesai",
+    "division": "Finance & Accounting",
+    "description": "Penyelesaian revisi perencanaan anggaran tahun 2026 sebagai acuan pengelolaan keuangan dan perencanaan operasional."
+  },
+
+   {
+     "id": 16,
+    "title": "Pemeriksaan Speaker Ceiling",
+    "date": "2026-02-09",
+    "start": "09:00",
+    "end": "selesai",
+    "division": "Engineering",
+    "description": "Pemeriksaan fungsi dan kualitas suara speaker ceiling untuk memastikan sistem audio berfungsi optimal."
+  },
+
+  {
+     "id": 17,
+    "title": "Meeting Koordinasi Monthly Report Bersama Pengurus P3SRS ",
+    "date": "2026-02-10",
+    "start": "09:00",
+    "end": "selesai",
+    "division": "HRD GA & Legal",
+    "description": "Meeting rutin bulanan bersama pengurus P3SRS yang dilaksanakan setiap tanggal 10, membahas evaluasi laporan bulanan, progres kegiatan, serta koordinasi program kerja ke depan."
+  },
+
+   {
+     "id": 18,
+    "title": "Donor Darah - Bantu Sesama, Sehatkan Tubuh",
+    "date": "2026-02-11",
+    "start": "09:00",
+    "end": "selesai",
+    "division": "HRD GA & Legal",
+    "description": "Kegiatan sosial rutin yang dilaksanakan setiap 3 bulan sekali sebagai bentuk kepedulian terhadap sesama dan dukungan terhadap ketersediaan stok darah melalui partisipasi karyawan dan penghuni."
+  },
+
+  {
+     "id": 19,
+    "title": "Maintenance Pintu Tangga Darurat",
+    "date": "2026-02-11",
+    "start": "09:00",
+    "end": "selesai",
+    "division": "Engineering",
+    "description": "Pemeriksaan kondisi dan fungsi pintu tangga darurat guna mendukung aspek keselamatan gedung"
+  },
+
+   {
+     "id": 20,
+    "title": "Kamis Bersih",
+    "date": "2026-02-12",
+    "start": "09:00",
+    "end": "selesai",
+    "division": "HRD GA & Legal",
+    "description": "Kegiatan rutin karyawan yang dilakukan setiap satu bulan sekali, kegiatan ini bertujuan untuk membersihkan area gedung Easton Park secara bersama-sama."
+  },
+
+  {
+     "id": 21,
+    "title": "Maintenance Jendela Shaft Hunian",
+    "date": "2026-02-13",
+    "start": "09:00",
+    "end": "selesai",
+    "division": "Engineering",
+    "description": "Pemeriksaan kondisi dan kelayakan jendela shaft hunian untuk memastikan keamanan dan fungsi ventilasi."
+  },
+
+   {
+     "id": 22,
+    "title": "Pencatatan Water Meter Hunian",
+    "date": "2026-02-16",
+    "start": "09:00",
+    "end": "selesai",
+    "division": "Engineering",
+    "description": "Pembacaan water meter setiap hunaianuntuk menghitung jumlah pemakaian air."
+  },
+
+
+   {
+     "id": 23,
+    "title": "Release Invoice Bulanan",
+    "date": "2026-02-21",
+    "start": "09:00",
+    "end": "selesai",
+    "division": "Finance & Accounting",
+    "description": "Penerbitan invoice bulanan untuk mendukung kelancaran proses penagihan dan arus kas perhimpunan."
+  },
+
+
+   {
+     "id": 24,
+    "title": "Fogging Area Luar Gedung & Warga - Sesi 2",
+    "date": "2026-02-21",
+    "start": "09:00",
+    "end": "selesai",
+    "division": "Tenant Relation & Operasional",
+    "description": "Kegiatan rutin yang dilaksanakan sebanyak dua kali dalam sebulan untuk mencegah penyebaran nyamuk dan serangga, guna menjaga kebersihan serta kenyamanan bagi penghuni dan pengunjung serta sebagai bentuk positif atas hadirnya Easton Park di lingkungan warga sekitar. "
+  },
+
+  {
+     "id": 25,
+    "title": "Maintenance PC Engineering & Security Lobby",
+    "date": "2026-02-21",
+    "start": "09:00",
+    "end": "selesai",
+    "division": "Engineering",
+    "description": "Pemeriksaan fungsi dan kondisi perangkat PC untuk mendukung kelancaran operasional engineering dan security."
+  },
+
+
+   {
+     "id": 26,
+    "title": "Cleaning Ruang Genset & Ruang Trafo",
+    "date": "2026-02-22",
+    "start": "09:00",
+    "end": "selesai",
+    "division": "Tenant Relation & Operasional",
+    "description": "Pembersihan ruang genset dan trafo untuk menjaga kebersihan, keamanan, serta mendukung kinerja peralatan kelistrikan."
+  },
+
+
+   {
+     "id": 27,
+    "title": "Maintenance PC Customer Service & Finance",
+    "date": "2026-02-28",
+    "start": "09:00",
+    "end": "selesai",
+    "division": "Engineering",
+    "description": "Pemeriksaan perangkat PC customer service dan finance guna memastikan aktivitas administrasi berjalan lancar"
+  }
+]
