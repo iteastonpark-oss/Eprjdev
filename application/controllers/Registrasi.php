@@ -72,6 +72,23 @@ class Registrasi extends CI_Controller
 			return;
 		}
 
+		// Honeypot: field tersembunyi (offscreen, bukan display:none — bot
+		// pemula sering skip display:none) yang HANYA bot/script akan isi.
+		// Kalau terisi, pura-pura sukses (redirect ke halaman sukses) TANPA
+		// insert — jangan kasih tahu bot bahwa dia ketahuan.
+		if (trim((string) $this->input->post('website')) !== '') {
+			redirect(site_url('registrasi/sukses/' . $kode));
+			return;
+		}
+
+		// Rate-limit sederhana: maks 5 submit/menit per IP (semua acara),
+		// pakai kolom `ip` yang sudah direkam tiap submission.
+		if ($this->terlaluSering()) {
+			$this->pesan->pesan_warning('Terlalu banyak percobaan dari perangkat ini. Coba lagi dalam 1 menit.');
+			redirect(site_url('acara/' . $kode));
+			return;
+		}
+
 		$tipe = $this->input->post('tipe') === 'penghuni' ? 'penghuni' : 'umum';
 		$nama = trim((string) $this->input->post('nama'));
 		$no_wa = $this->bersih_hp($this->input->post('no_wa'));
@@ -80,6 +97,15 @@ class Registrasi extends CI_Controller
 
 		if ($nama === '' || strlen($no_wa) < 9) {
 			$this->pesan->pesan_warning('Nama dan Nomor WhatsApp wajib diisi dengan benar.');
+			redirect(site_url('acara/' . $kode));
+			return;
+		}
+
+		// 1 nomor WA = 1 registrasi per acara (cegah double-submit/duplikat).
+		$dup = $this->db->where(array('id_acara' => $acara->id_acara, 'no_wa' => $no_wa, 'hapus' => 0))
+			->get('acara_publik_peserta')->num_rows();
+		if ($dup > 0) {
+			$this->pesan->pesan_warning('Nomor WhatsApp ini sudah terdaftar untuk acara ini.');
 			redirect(site_url('acara/' . $kode));
 			return;
 		}
@@ -174,6 +200,23 @@ class Registrasi extends CI_Controller
 		$posted = $this->input->post('_token');
 		$sesi = (string) $this->session->csrf_registrasi;
 		return $sesi !== '' && $posted && hash_equals($sesi, (string) $posted);
+	}
+
+	/**
+	 * Maks 5 submit dalam 1 menit terakhir dari IP yang sama (lintas acara).
+	 * Pakai NOW() MySQL (bukan time() PHP) — alasan sama dgn cariAcara():
+	 * PHP lokal/server bisa beda timezone dgn data `tm` yg disimpan MySQL.
+	 */
+	private function terlaluSering()
+	{
+		$ip = $this->input->ip_address();
+		if (!$ip) {
+			return false; // gagal deteksi IP jangan sampai blokir user sah
+		}
+		$jumlah = $this->db->where('ip', $ip)
+			->where('tm >= (NOW() - INTERVAL 60 SECOND)', null, false)
+			->get('acara_publik_peserta')->num_rows();
+		return $jumlah >= 5;
 	}
 
 	private function bersih_hp($hp)

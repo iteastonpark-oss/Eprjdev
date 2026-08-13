@@ -61,6 +61,12 @@
 					<input type="hidden" name="_token" value="<?php echo html_escape($csrf); ?>">
 					<input type="hidden" name="kode" value="<?php echo html_escape($acara->kode); ?>">
 
+					<!-- Honeypot anti-bot: offscreen (bukan display:none), hanya bot yg isi. Manusia jangan isi. -->
+					<div style="position:absolute; left:-9999px; top:-9999px;" aria-hidden="true">
+						<label>Website</label>
+						<input type="text" name="website" tabindex="-1" autocomplete="off">
+					</div>
+
 					<div class="tipe-toggle">
 						<label><input type="radio" name="tipe" value="penghuni" id="tipe-penghuni" checked><span>🏠 Penghuni</span></label>
 						<label><input type="radio" name="tipe" value="umum" id="tipe-umum"><span>👤 Umum</span></label>
