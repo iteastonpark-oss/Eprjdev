@@ -86,6 +86,7 @@ class Registrasi extends CI_Controller
 
 		$id_bast = null;
 		$unit_kode = null;
+		$kategori_umum = null;
 		if ($tipe === 'penghuni') {
 			$kode_unit = trim((string) $this->input->post('unit'));
 			$unit = $this->bms->where(array('kode' => $kode_unit, 'hapus' => 0))->get('db_unit')->row();
@@ -98,6 +99,13 @@ class Registrasi extends CI_Controller
 				->order_by('id_bast', 'DESC')->limit(1)->get('bast')->row();
 			$id_bast = $bast ? $bast->id_bast : null;
 			$unit_kode = $unit->kode;
+		} else {
+			$kategori_umum = $this->input->post('kategori_umum');
+			if (!in_array($kategori_umum, array('karyawan', 'vendor', 'tamu'), true)) {
+				$this->pesan->pesan_warning('Pilih kategori Umum (Karyawan/Vendor/Tamu).');
+				redirect(site_url('acara/' . $kode));
+				return;
+			}
 		}
 
 		$this->db->insert('acara_publik_peserta', array(
@@ -106,6 +114,7 @@ class Registrasi extends CI_Controller
 			'tipe' => $tipe,
 			'id_bast' => $id_bast,
 			'unit_kode' => $unit_kode,
+			'kategori_umum' => $kategori_umum,
 			'nama' => $nama,
 			'no_wa' => $no_wa,
 			'jumlah_orang' => $jumlah,

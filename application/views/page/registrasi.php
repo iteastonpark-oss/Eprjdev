@@ -84,6 +84,16 @@
 						</select>
 					</div>
 
+					<div class="form-group" id="blok-umum" style="display:none;">
+						<label>Kategori</label>
+						<select name="kategori_umum" id="kategori-umum-select" class="form-control">
+							<option value="">— Pilih kategori —</option>
+							<option value="karyawan">👷 Karyawan</option>
+							<option value="vendor">🚚 Vendor</option>
+							<option value="tamu">🎟️ Tamu</option>
+						</select>
+					</div>
+
 					<div class="form-group">
 						<label>Nama Lengkap</label>
 						<input type="text" name="nama" class="form-control" required>
@@ -111,14 +121,21 @@
 			var penghuni = document.getElementById('tipe-penghuni');
 			var blok = document.getElementById('blok-unit');
 			var select = document.getElementById('unit-select');
+			var blokUmum = document.getElementById('blok-umum');
+			var selectUmum = document.getElementById('kategori-umum-select');
 			if (!penghuni || !blok) return;
 			if (penghuni.checked) {
 				blok.style.display = '';
 				select.setAttribute('required', 'required');
+				blokUmum.style.display = 'none';
+				selectUmum.removeAttribute('required');
+				selectUmum.value = '';
 			} else {
 				blok.style.display = 'none';
 				select.removeAttribute('required');
 				select.value = '';
+				blokUmum.style.display = '';
+				selectUmum.setAttribute('required', 'required');
 			}
 			document.querySelectorAll('.tipe-toggle label').forEach(function (l) {
 				var input = l.querySelector('input');
@@ -139,6 +156,10 @@
 					maxOptions: 200,
 					dropdownParent: 'body'
 				});
+			}
+			var elUmum = document.getElementById('kategori-umum-select');
+			if (elUmum && window.TomSelect && !elUmum.tomselect) {
+				new TomSelect('#kategori-umum-select', {placeholder: '— Pilih kategori —', dropdownParent: 'body'});
 			}
 			var form = document.getElementById('form-regis');
 			if (form) {

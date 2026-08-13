@@ -41,51 +41,51 @@ $controller = 'acara-admin'; // hardcode (bukan segment(1).'/'.segment(2)) — c
 	function reload_table() { table.ajax.reload(null, false); }
 
 	function setDeskripsi(html) {
-		if (window.CKEDITOR && CKEDITOR.instances.deskripsi) {
-			CKEDITOR.instances.deskripsi.setData(html || '');
+		if (window.CKEDITOR && CKEDITOR.instances.deskripsi_acara) {
+			CKEDITOR.instances.deskripsi_acara.setData(html || '');
 		} else {
-			$('#deskripsi').val(html || '');
+			$('#deskripsi_acara').val(html || '');
 		}
 	}
 
 	function resetBanner() {
-		$('#banner_preview').attr('src', '').hide();
-		$('#banner_base64').val('');
-		$('#selectBanner').val('');
+		$('#banner_preview_acara').attr('src', '').hide();
+		$('#banner_base64_acara').val('');
+		$('#selectBannerAcara').val('');
 	}
 
 	function add_data() {
 		save_method = 'add';
-		$('#form')[0].reset();
+		$('#form_acara')[0].reset();
 		$('#id_acara').val('');
 		setDeskripsi('');
 		resetBanner();
-		$('#modal_form').modal('show');
-		$('.modal-title').text('Tambah Acara');
+		$('#modal_acara').modal('show');
+		$('#modal_acara .modal-title').text('Tambah Acara');
 	}
 
 	function edit_data(id) {
 		save_method = 'update';
-		$('#form')[0].reset();
+		$('#form_acara')[0].reset();
 		$.ajax({
 			url: "<?php echo site_url($controller . '/ajax_edit'); ?>/" + id,
 			type: "GET", dataType: "JSON",
 			success: function (data) {
 				$('#id_acara').val(data.id_acara);
-				$('#kode').val(data.kode);
-				$('#nama').val(data.nama);
-				$('#lokasi').val(data.lokasi);
-				$('#tgl_mulai').val((data.tgl_mulai || '').replace(' ', 'T').substring(0, 16));
-				$('#tgl_buka').val((data.tgl_buka || '').replace(' ', 'T').substring(0, 16));
-				$('#tgl_tutup').val((data.tgl_tutup || '').replace(' ', 'T').substring(0, 16));
-				$('#status').prop('checked', data.status == 1);
+				$('#kode_acara').val(data.kode);
+				$('#nama_acara').val(data.nama);
+				$('#lokasi_acara').val(data.lokasi);
+				$('#tgl_mulai_acara').val((data.tgl_mulai || '').replace(' ', 'T').substring(0, 16));
+				$('#tgl_buka_acara').val((data.tgl_buka || '').replace(' ', 'T').substring(0, 16));
+				$('#tgl_tutup_acara').val((data.tgl_tutup || '').replace(' ', 'T').substring(0, 16));
+				$('#status_acara').prop('checked', data.status == 1);
 				setDeskripsi(data.deskripsi);
 				resetBanner();
 				if (data.banner) {
-					$('#banner_preview').attr('src', "<?php echo base_url('upload/acara/'); ?>" + data.banner).show();
+					$('#banner_preview_acara').attr('src', "<?php echo base_url('upload/acara/'); ?>" + data.banner).show();
 				}
-				$('#modal_form').modal('show');
-				$('.modal-title').text('Edit Acara');
+				$('#modal_acara').modal('show');
+				$('#modal_acara .modal-title').text('Edit Acara');
 			},
 			error: function () { alert('Gagal memuat data.'); }
 		});
@@ -128,34 +128,41 @@ $controller = 'acara-admin'; // hardcode (bukan segment(1).'/'.segment(2)) — c
 			img.src = base64Str;
 		});
 	}
-	$(document).on('change', '#selectBanner', async function (e) {
+	$(document).on('change', '#selectBannerAcara', async function (e) {
 		var file = e.target.files[0];
 		if (!file) return;
 		var base64 = await convertBase64(file);
 		var resized = await resizeImage(base64);
-		$('#banner_preview').attr('src', resized).show();
-		$('#banner_base64').val(resized);
+		$('#banner_preview_acara').attr('src', resized).show();
+		$('#banner_base64_acara').val(resized);
 	});
 
-	// Delegated (bukan $('#btnSave').on(...)) karena elemen modal ada DI BAWAH
-	// script ini di markup — binding langsung akan mengikat ke selector kosong.
-	$(document).on('click', '#btnSave', function (e) {
+	// Delegated (bukan $('#btnSaveAcara').on(...)) karena elemen modal ada DI
+	// BAWAH script ini di markup — binding langsung akan mengikat ke selector
+	// kosong. ID modal/form/tombol di file ini SENGAJA diberi akhiran unik
+	// (_acara) — layout admin.php punya modal generik #modal_form/#form/
+	// #btnSave sendiri (dipakai module lain), dan skrip globalnya memanggil
+	// $('#btnSave').hide() saat modal manapun ditutup; kalau ID sama, jQuery
+	// ID-selector cuma kena elemen PERTAMA di DOM (punya kita, krn markup ini
+	// duluan) — tombol Simpan jadi hilang permanen setelah modal ditutup
+	// sekali. (Ditemukan production 2026-08-14.)
+	$(document).on('click', '#btnSaveAcara', function (e) {
 		e.preventDefault();
-		if (window.CKEDITOR && CKEDITOR.instances.deskripsi) {
-			CKEDITOR.instances.deskripsi.updateElement(); // sinkron ke <textarea> sebelum serialize()
+		if (window.CKEDITOR && CKEDITOR.instances.deskripsi_acara) {
+			CKEDITOR.instances.deskripsi_acara.updateElement(); // sinkron ke <textarea> sebelum serialize()
 		}
-		var kode = $('#kode').val().trim();
-		var nama = $('#nama').val().trim();
-		if (!kode || !nama || !$('#tgl_buka').val() || !$('#tgl_tutup').val()) {
+		var kode = $('#kode_acara').val().trim();
+		var nama = $('#nama_acara').val().trim();
+		if (!kode || !nama || !$('#tgl_buka_acara').val() || !$('#tgl_tutup_acara').val()) {
 			alert('Nama, Kode, Buka, dan Tutup wajib diisi.');
 			return;
 		}
 		var url = save_method === 'add'
 			? "<?php echo site_url($controller . '/ajax_add'); ?>"
 			: "<?php echo site_url($controller . '/ajax_update'); ?>";
-		$.post(url, $('#form').serialize(), function (res) {
+		$.post(url, $('#form_acara').serialize(), function (res) {
 			if (res.status) {
-				$('#modal_form').modal('hide');
+				$('#modal_acara').modal('hide');
 				reload_table();
 			} else {
 				alert(res.message || 'Gagal menyimpan.');
@@ -164,64 +171,64 @@ $controller = 'acara-admin'; // hardcode (bukan segment(1).'/'.segment(2)) — c
 	});
 </script>
 
-<div class="modal fade" data-backdrop="static" id="modal_form" role="dialog">
+<div class="modal fade" data-backdrop="static" id="modal_acara" role="dialog">
 	<div class="modal-dialog modal-lg">
 		<div class="modal-content">
 			<div class="modal-header">
 				<h5 class="modal-title">Form Acara</h5>
 				<button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
 			</div>
-			<form id="form" class="form-horizontal">
+			<form id="form_acara" class="form-horizontal">
 				<div class="modal-body">
 					<input type="hidden" id="id_acara" name="id_acara">
 					<div class="form-group">
 						<label>Nama Acara</label>
-						<input type="text" id="nama" name="nama" class="form-control" required>
+						<input type="text" id="nama_acara" name="nama" class="form-control" required>
 					</div>
 					<div class="form-group">
 						<label>Kode (dipakai di URL &amp; QR: <?php echo site_url('acara/'); ?><em>kode</em>)</label>
-						<input type="text" id="kode" name="kode" class="form-control" placeholder="mis. 17agustus2026" required>
+						<input type="text" id="kode_acara" name="kode" class="form-control" placeholder="mis. 17agustus2026" required>
 					</div>
 					<div class="form-group">
 						<label>Gambar / Banner (tampil di halaman depan &amp; halaman registrasi)</label>
 						<div class="custom-file">
-							<input type="file" id="selectBanner" class="form-control" accept="image/*">
+							<input type="file" id="selectBannerAcara" class="form-control" accept="image/*">
 						</div>
-						<img id="banner_preview" class="img-thumbnail mt-2" style="display:none; max-height:160px;">
-						<textarea id="banner_base64" name="banner_base64" style="display:none"></textarea>
+						<img id="banner_preview_acara" class="img-thumbnail mt-2" style="display:none; max-height:160px;">
+						<textarea id="banner_base64_acara" name="banner_base64" style="display:none"></textarea>
 					</div>
 					<div class="form-group">
 						<label>Deskripsi / Info Acara</label>
-						<textarea id="deskripsi" name="deskripsi" class="form-control" rows="4"></textarea>
+						<textarea id="deskripsi_acara" name="deskripsi" class="form-control" rows="4"></textarea>
 					</div>
 					<div class="form-group">
 						<label>Lokasi</label>
-						<input type="text" id="lokasi" name="lokasi" class="form-control">
+						<input type="text" id="lokasi_acara" name="lokasi" class="form-control">
 					</div>
 					<div class="form-row">
 						<div class="form-group col-md-4">
 							<label>Waktu Acara (info)</label>
-							<input type="datetime-local" id="tgl_mulai" name="tgl_mulai" class="form-control">
+							<input type="datetime-local" id="tgl_mulai_acara" name="tgl_mulai" class="form-control">
 						</div>
 						<div class="form-group col-md-4">
 							<label>Registrasi Buka</label>
-							<input type="datetime-local" id="tgl_buka" name="tgl_buka" class="form-control" required>
+							<input type="datetime-local" id="tgl_buka_acara" name="tgl_buka" class="form-control" required>
 						</div>
 						<div class="form-group col-md-4">
 							<label>Registrasi Tutup</label>
-							<input type="datetime-local" id="tgl_tutup" name="tgl_tutup" class="form-control" required>
+							<input type="datetime-local" id="tgl_tutup_acara" name="tgl_tutup" class="form-control" required>
 						</div>
 					</div>
 					<div class="form-group">
 						<label class="custom-toggle">
-							<input type="checkbox" id="status" name="status" value="1" checked>
+							<input type="checkbox" id="status_acara" name="status" value="1" checked>
 							<span class="custom-toggle-slider rounded-circle"></span>
 						</label>
 						<label class="ml-2">Aktif (di luar centang ini, form otomatis tetap tertutup di luar jadwal Buka/Tutup)</label>
 					</div>
 				</div>
 				<div class="modal-footer">
-					<button type="button" id="btnSave" class="btn btn-primary">Simpan</button>
+					<button type="button" id="btnSaveAcara" class="btn btn-primary">Simpan</button>
 					<button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
 				</div>
 			</form>
@@ -230,9 +237,9 @@ $controller = 'acara-admin'; // hardcode (bukan segment(1).'/'.segment(2)) — c
 </div>
 
 <script>
-	$('#modal_form').on('shown.bs.modal', function () {
-		if (!(window.CKEDITOR && CKEDITOR.instances.deskripsi)) {
-			CKEDITOR.replace('deskripsi', {
+	$('#modal_acara').on('shown.bs.modal', function () {
+		if (!(window.CKEDITOR && CKEDITOR.instances.deskripsi_acara)) {
+			CKEDITOR.replace('deskripsi_acara', {
 				height: 180,
 				removeButtons: 'PasteFromWord',
 				allowedContent: true,

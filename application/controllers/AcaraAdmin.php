@@ -269,9 +269,10 @@ class AcaraAdmin extends CI_Controller
 		$no = 0;
 		foreach ($rows as $r) {
 			$no++;
+			$kategori_map = array('karyawan' => 'Karyawan', 'vendor' => 'Vendor', 'tamu' => 'Tamu');
 			$tipe_label = $r->tipe == 'penghuni'
 				? '<span class="badge badge-primary">Penghuni</span>' . ($r->unit_kode ? ' ' . html_escape($r->unit_kode) : '')
-				: '<span class="badge badge-secondary">Umum</span>';
+				: '<span class="badge badge-secondary">Umum</span>' . (isset($kategori_map[$r->kategori_umum]) ? ' ' . $kategori_map[$r->kategori_umum] : '');
 			$data_array[] = array(
 				$no,
 				$tipe_label,
@@ -297,6 +298,7 @@ class AcaraAdmin extends CI_Controller
 		$query = $this->db->select("
 				IF(tipe='penghuni','Penghuni','Umum') as Tipe,
 				unit_kode as Unit,
+				kategori_umum as `Kategori Umum`,
 				nama as Nama,
 				no_wa as `No WA`,
 				jumlah_orang as `Jumlah Orang`,
