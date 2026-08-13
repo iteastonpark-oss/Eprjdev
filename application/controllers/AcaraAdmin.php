@@ -97,6 +97,7 @@ class AcaraAdmin extends CI_Controller
 			$status_label = $label_map[$r->jendela] ?? '-';
 			$aksi = '<div class="btn-group btn-group-xs">'
 				. '<a href="' . site_url('acara/' . $r->kode) . '" target="_blank" rel="noopener" class="btn btn-xs btn-default"><i class="fa fa-external-link"></i> Preview</a> '
+				. '<a href="' . site_url('acara-admin/qr/' . $r->id_acara) . '" target="_blank" rel="noopener" class="btn btn-xs btn-warning"><i class="fa fa-qrcode"></i> QR Code</a> '
 				. '<a href="' . site_url('acara-admin/peserta/' . $r->id_acara) . '" class="btn btn-xs btn-info"><i class="fa fa-users"></i> Peserta (' . (int) $r->jumlah_peserta . ')</a> '
 				. $this->apl->anchor($this->tombol->get_edit_js("edit_data('" . $r->id_acara . "')"), 'edit_' . $this->modul, $this->modul)
 				. $this->apl->anchor($this->tombol->get_hapus_js("delete_data('" . $r->id_acara . "')"), 'edit_' . $this->modul, $this->modul)
@@ -222,6 +223,34 @@ class AcaraAdmin extends CI_Controller
 	}
 
 	/** Daftar pendaftar (DataTables) + rekap untuk satu acara. */
+	/** Halaman QR Code — link ke halaman registrasi publik acara, siap diunduh/cetak. */
+	public function qr($id_acara)
+	{
+		$acara = $this->db->get_where('acara_publik', array('id_acara' => $id_acara, 'hapus' => 0))->row();
+		if (!$acara) {
+			show_404();
+			return;
+		}
+		$link = site_url('acara/' . $acara->kode);
+		$data['acara'] = $acara;
+		$data['link'] = $link;
+		$data['qr_data_uri'] = $this->qrDataUri($link);
+		$data['judul'] = 'QR Code — ' . $acara->nama;
+		$data['page'] = 'acara/qr';
+		$this->load->view('admin', $data);
+	}
+
+	/** Render string → PNG QR (data URI) via Ciqrcode — pola sama dgn Bayar.php::qrDataUri(). */
+	private function qrDataUri($data)
+	{
+		$this->load->library('ciqrcode');
+		$tmp = tempnam(sys_get_temp_dir(), 'qracara_') . '.png';
+		$this->ciqrcode->generate(array('data' => $data, 'level' => 'M', 'size' => 8, 'savename' => $tmp));
+		$png = file_get_contents($tmp);
+		@unlink($tmp);
+		return 'data:image/png;base64,' . base64_encode($png);
+	}
+
 	public function peserta($id_acara)
 	{
 		$acara = $this->db->get_where('acara_publik', array('id_acara' => $id_acara, 'hapus' => 0))->row();
