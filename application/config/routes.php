@@ -61,6 +61,14 @@ $route['report'] = 'Home/report';
 $route['page/(:any)'] = 'Home/page/$1';
 $route['bayar'] = 'Bayar/index';
 
+// Registrasi acara publik (tanpa login) — URL bersih untuk QR Code, mis. /acara/17agustus2026
+$route['acara/(:any)'] = 'Registrasi/index/$1';
+
+// Admin CMS kelola Acara (controller AcaraAdmin) — translate_uri_dashes=FALSE
+// di bawah, jadi URL berdash butuh route eksplisit ke nama file/class asli.
+$route['acara-admin'] = 'AcaraAdmin/index';
+$route['acara-admin/(.+)'] = 'AcaraAdmin/$1';
+
 
 
 $route['upload/post/(:any)'] = 'upload/post/$1';

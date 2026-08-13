@@ -22,7 +22,32 @@
 		</div>
 	</div>
 	<br>
-	
+
+	<?php if (!empty($acara_promo)): ?>
+	<div class="container position-relative" data-aos="fade-up">
+		<?php foreach ($acara_promo as $a): ?>
+			<div class="row align-items-center" style="background:#fff; border-radius:16px; box-shadow:0 8px 30px rgba(20,40,80,.10); overflow:hidden; margin-bottom:24px;">
+				<?php if ($a->banner): ?>
+					<div class="col-md-5 p-0">
+						<img src="<?= base_url('upload/acara/' . $a->banner); ?>" alt="<?= html_escape($a->nama); ?>" style="width:100%; height:220px; object-fit:cover; display:block;">
+					</div>
+				<?php endif; ?>
+				<div class="col-md-<?= $a->banner ? '7' : '12'; ?> p-4">
+					<span class="badge" style="background:#c0122f; color:#fff; padding:6px 12px; border-radius:20px; font-size:.75rem;">📢 Acara</span>
+					<h4 class="mt-2 mb-1"><?= html_escape($a->nama); ?></h4>
+					<p class="text-muted mb-3">
+						<?php if ($a->tgl_mulai): ?><?= date('d M Y H:i', strtotime($a->tgl_mulai)); ?><?php endif; ?>
+						<?php if ($a->lokasi): ?> &middot; 📍 <?= html_escape($a->lokasi); ?><?php endif; ?>
+					</p>
+					<a href="<?= site_url('acara/' . $a->kode); ?>" class="btn-get-started" style="display:inline-block;">
+						<?= $a->jendela === 'belum' ? 'Lihat Info Acara' : 'Daftar Sekarang'; ?>
+					</a>
+				</div>
+			</div>
+		<?php endforeach; ?>
+	</div>
+	<?php endif; ?>
+
 		<!--<div class="icon-boxes position-relative">-->
 		<!--	<div class="container position-relative">-->
 		<!--		<div class="row gy-4 mt-5">-->

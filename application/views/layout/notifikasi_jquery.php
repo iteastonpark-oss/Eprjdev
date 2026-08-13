@@ -7,7 +7,12 @@
  */
 ?>
 <style>
-	.badge {
+	/* Sengaja dipersempit ke badge notifikasi lonceng saja (#notifikasi), BUKAN
+	 * selector .badge global — sebelumnya kena SEMUA badge di aplikasi (mis.
+	 * badge status DataTables), bikin badge itu position:absolute + hijau &
+	 * "lepas" dari sel tabel. Bug sama sudah pernah difix di bmsdev/ownerdev
+	 * (lihat docs/82_perencanaan_acara_voting.md §8c, PR bmsdev#46-#49). */
+	#notifikasi .badge {
 		position: absolute;
 		background: #289679;
 		top: -3px;
