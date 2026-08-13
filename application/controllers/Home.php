@@ -27,8 +27,40 @@ class Home extends CI_Controller
 	public function index()
 	{
 		$data['post'] = $this->web->getPost("1", "", 8, 0)->result();
+		$data['acara_promo'] = $this->acaraPromo();
 		$data['page'] = 'page/index'; //Halaman di tampilkan
 		$this->load->view('web', $data);
+	}
+
+	/**
+	 * Acara aktif utk pengumuman di landing page (banner "Daftar Sekarang").
+	 * Ditampilkan kalau registrasinya masih akan/sedang dibuka — bukan yg
+	 * sudah tutup/nonaktif. Status jendela dihitung via NOW() MySQL (bukan
+	 * time() PHP), lihat catatan timezone di Registrasi::cariAcara().
+	 */
+	private function acaraPromo()
+	{
+		// Guard: homepage TIDAK BOLEH down kalau tabel acara_publik belum
+		// ter-deploy di server ini (lihat docs/100 — urutan deploy SQL dulu
+		// baru kode). Driver mysqli project ini bisa throw exception on error.
+		try {
+			$rows = $this->db->select("*, CASE
+					WHEN status = 0 THEN 'nonaktif'
+					WHEN NOW() < tgl_buka THEN 'belum'
+					WHEN NOW() > tgl_tutup THEN 'tutup'
+					ELSE 'buka'
+				END as jendela", false)
+				->where(array('hapus' => 0, 'status' => 1))
+				->order_by('tgl_mulai', 'asc')
+				->get('acara_publik')->result();
+		} catch (\Throwable $e) {
+			log_message('error', 'acaraPromo: ' . $e->getMessage());
+			return array();
+		}
+		// Tampil hanya yg registrasinya akan/sedang dibuka — bukan yg sudah tutup.
+		return array_values(array_filter($rows, function ($r) {
+			return in_array($r->jendela, array('belum', 'buka'), true);
+		}));
 	}
 	public function about()
 	{
