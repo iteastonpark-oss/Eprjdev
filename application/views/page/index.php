@@ -39,7 +39,8 @@
 						<?php if ($a->tgl_mulai): ?><?= date('d M Y H:i', strtotime($a->tgl_mulai)); ?><?php endif; ?>
 						<?php if ($a->lokasi): ?> &middot; 📍 <?= html_escape($a->lokasi); ?><?php endif; ?>
 					</p>
-					<a href="<?= site_url('acara/' . $a->kode); ?>" class="btn-get-started" style="display:inline-block;">
+					<a href="<?= site_url('acara/' . $a->kode); ?>"
+					   style="display:inline-block; font-weight:500; font-size:15px; letter-spacing:1px; padding:12px 32px; border-radius:50px; color:#fff; background:#c0122f; box-shadow:0 4px 14px rgba(192,18,47,.3); text-decoration:none;">
 						<?= $a->jendela === 'belum' ? 'Lihat Info Acara' : 'Daftar Sekarang'; ?>
 					</a>
 				</div>

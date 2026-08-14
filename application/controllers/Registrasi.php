@@ -92,8 +92,7 @@ class Registrasi extends CI_Controller
 		$tipe = $this->input->post('tipe') === 'penghuni' ? 'penghuni' : 'umum';
 		$nama = trim((string) $this->input->post('nama'));
 		$no_wa = $this->bersih_hp($this->input->post('no_wa'));
-		$jumlah = (int) $this->input->post('jumlah_orang');
-		$jumlah = $jumlah > 0 ? $jumlah : 1;
+		$jumlah = 1; // 1 registrasi = 1 orang = 1 no WA (kolom jumlah_orang dipertahankan di DB, tapi form tak lagi menanyakannya)
 
 		if ($nama === '' || strlen($no_wa) < 9) {
 			$this->pesan->pesan_warning('Nama dan Nomor WhatsApp wajib diisi dengan benar.');

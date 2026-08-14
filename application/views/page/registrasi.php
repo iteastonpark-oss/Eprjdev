@@ -107,10 +107,7 @@
 					<div class="form-group">
 						<label>Nomor WhatsApp</label>
 						<input type="tel" name="no_wa" class="form-control" placeholder="cth: 081234567890" inputmode="numeric" required>
-					</div>
-					<div class="form-group">
-						<label>Jumlah Orang (termasuk Anda)</label>
-						<input type="number" name="jumlah_orang" class="form-control" value="1" min="1" max="20" required>
+						<div class="hint">1 nomor WhatsApp untuk 1 orang. Anggota keluarga/rombongan lain silakan daftar terpisah.</div>
 					</div>
 
 					<button type="submit" class="btn btn-regis mt-2"><i class="fa fa-check-circle"></i> Daftar Sekarang</button>
