@@ -784,9 +784,12 @@ class Apl
 		$filename = $nama . time() . ".xls";
 		$objPHPExcel->setActiveSheetIndex(0);
 		$objWriter = IOFactory::createWriter($objPHPExcel, 'Excel5');
-		$objWriter->save('export/' . $filename);
+		if (!is_dir(FCPATH . 'export')) {
+			mkdir(FCPATH . 'export', 0755, true);
+		}
+		$objWriter->save(FCPATH . 'export/' . $filename);
 		$CI->load->helper('download');
-		$file_path = 'export/' . $filename;
+		$file_path = FCPATH . 'export/' . $filename;
 		$file_content = file_get_contents($file_path); // Read the file's contents
 		if (file_exists($file_path)) {
 			// unlink($file_path);
@@ -841,9 +844,12 @@ class Apl
 
 		$filename = time() . "_print.pdf";
 		$objWriter = IOFactory::createWriter($objPHPExcel, 'PDF');
-		$objWriter->save('export/' . $filename);
+		if (!is_dir(FCPATH . 'export')) {
+			mkdir(FCPATH . 'export', 0755, true);
+		}
+		$objWriter->save(FCPATH . 'export/' . $filename);
 		$CI->load->helper('download');
-		$file_path = 'export/' . $filename;
+		$file_path = FCPATH . 'export/' . $filename;
 		$file_content = file_get_contents($file_path); // Read the file's contents
 		if (file_exists($file_path)) {
 			unlink($file_path);
