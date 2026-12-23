@@ -12,14 +12,14 @@ class Blast
 	var $base_url = 'https://api.pingmoji.com/v1';
 	var $credential_checked = false;
 
-	function __construct($apiKey = 'HLNW0LHSBP6JSBS3', $numberKey = 'zw0ekX6cyRQA3ghf')
+	function __construct($apiKey = null, $numberKey = null)
 	{
 		$CI = &get_instance();
 		$this->db = $CI->load->database('default', TRUE);
 		$this->apl = $CI->load->library('apl', TRUE);
 
-		$this->api_key = (string) $apiKey;
-		$this->number_key = (string) $numberKey;
+		$this->api_key = (string) $this->resolveCredential($apiKey, 'BLAST_API_KEY');
+		$this->number_key = (string) $this->resolveCredential($numberKey, 'BLAST_NUMBER_KEY');
 		$this->syncLegacyAliases();
 	}
 
